@@ -15,11 +15,12 @@
 
 ## 3. Bài giảng
 
-Lecture 11 – RESTful Order Management & OpenAPI Simulator.
+Lecture 11 – Distributed Web Services & SOA Architecture.
 
-## 4. Chương sách
+## 4. Chương sách và phần/slide liên quan
 
-PDF đề bài giữa kỳ không ghi số chương sách cụ thể cho từng lab (chỉ ghi Lecture 11). Tài liệu tham khảo: Tanenbaum & van Steen – _Distributed Systems_, phần về Web-based systems / RESTful architectures (Richardson maturity model, HATEOAS).
+- **Sách:** Tanenbaum & van Steen – **Chương 12** (Web-Based Systems).
+- **Phần / Slide liên quan:** Module 3 (REST Architecture, Resource Naming & HATEOAS) và Module 5 (REST API Lab Assignment).
 
 ## 5. Chủ đề kiến thức
 
