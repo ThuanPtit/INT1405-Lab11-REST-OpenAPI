@@ -1,0 +1,120 @@
+============================================================================
+  LAB 11 - RESTFUL WEB SERVICE & OPENAPI DEMO (Richardson Level 2+)
+============================================================================
+======================================================================
+  LAB 11 - RESTFUL WEB SERVICE & OPENAPI SIMULATOR (Richardson L2+)
+  Listening on http://127.0.0.1:8011
+  Contract: openapi.yaml (OpenAPI 3.0) | Auth: Bearer JWT (HS256)
+======================================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:8011
+Press CTRL+C to quit
+[HTTP GET /api/v1/orders] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "GET /api/v1/orders HTTP/1.1" 200 -
+[AUTH] Token issued for alice (role=admin)
+[HTTP POST /api/v1/auth/token] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/auth/token HTTP/1.1" 200 -
+[AUTH] Missing Bearer token on POST /api/v1/orders -> 401 Unauthorized
+[HTTP POST /api/v1/orders] -> 401 401 UNAUTHORIZED
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders HTTP/1.1" 401 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] Order 101 Created | status=PENDING
+[HTTP POST /api/v1/orders] -> 201 201 CREATED
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders HTTP/1.1" 201 -
+[HTTP GET /api/v1/orders/101] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "GET /api/v1/orders/101 HTTP/1.1" 200 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[HTTP] 400 Bad Request | item must be a non-empty string; quantity must be a positive integer; price must be a non-negative number
+[HTTP POST /api/v1/orders] -> 400 400 BAD REQUEST
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders HTTP/1.1" 400 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] Order 101 Updated | status=PENDING
+[HTTP PUT /api/v1/orders/101] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "PUT /api/v1/orders/101 HTTP/1.1" 200 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] JWT Validated | State Updated to PAID (order 101, by alice)
+[HTTP POST /api/v1/orders/101/pay] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders/101/pay HTTP/1.1" 200 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] 409 Conflict | Cannot delete paid order
+[HTTP DELETE /api/v1/orders/101] -> 409 409 CONFLICT
+127.0.0.1 - - [30/Dec/2026 18:14:05] "DELETE /api/v1/orders/101 HTTP/1.1" 409 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[HTTP] 409 Conflict | Cannot pay order 101 in state PAID
+[HTTP POST /api/v1/orders/101/pay] -> 409 409 CONFLICT
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders/101/pay HTTP/1.1" 409 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] JWT Validated | State Updated to SHIPPED (order 101, by alice)
+[HTTP POST /api/v1/orders/101/ship] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders/101/ship HTTP/1.1" 200 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[HTTP] 409 Conflict | Cannot cancel order 101 in state SHIPPED
+[HTTP POST /api/v1/orders/101/cancel] -> 409 409 CONFLICT
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders/101/cancel HTTP/1.1" 409 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] Order 102 Created | status=PENDING
+[HTTP POST /api/v1/orders] -> 201 201 CREATED
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders HTTP/1.1" 201 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] JWT Validated | State Updated to CANCELLED (order 102, by alice)
+[HTTP POST /api/v1/orders/102/cancel] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "POST /api/v1/orders/102/cancel HTTP/1.1" 200 -
+[AUTH] JWT Validated | sub=alice role=admin exp=1798632845
+[STATE] Order 102 Deleted | status=DELETED
+[HTTP DELETE /api/v1/orders/102] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "DELETE /api/v1/orders/102 HTTP/1.1" 200 -
+[HTTP] 404 Not Found | Order 99999 does not exist
+[HTTP GET /api/v1/orders/99999] -> 404 404 NOT FOUND
+127.0.0.1 - - [30/Dec/2026 18:14:05] "GET /api/v1/orders/99999 HTTP/1.1" 404 -
+[HTTP GET /api/v1/orders] -> 200 200 OK
+127.0.0.1 - - [30/Dec/2026 18:14:05] "GET /api/v1/orders HTTP/1.1" 200 -
+
+--- 1. AUTH: get JWT token ---
+[DEMO] Token endpoint -> 200 Bearer
+
+--- 2. CREATE: unauthenticated request must be rejected ---
+[DEMO] POST without token -> 401 Unauthorized
+
+--- 3. CREATE: valid order (201 Created) ---
+[DEMO] POST /api/v1/orders -> 201 Created | id=101 | _links=['cancel', 'collection', 'delete', 'pay', 'self', 'update']
+
+--- 4. READ: GET order ---
+[DEMO] GET /api/v1/orders/101 -> 200 OK | status=PENDING
+
+--- 5. VALIDATION: bad payload -> 400 ---
+[DEMO] POST bad payload -> 400 Bad Request
+
+--- 6. UPDATE: PUT pending order ---
+[DEMO] PUT /api/v1/orders/101 -> 200 OK | quantity=3
+
+--- 7. TRANSITION: PENDING -> PAID ---
+[DEMO] POST /api/v1/orders/101/pay -> 200 OK | status=PAID | _links=['cancel', 'collection', 'self', 'ship']
+
+--- 8. CONFLICT: delete a PAID order -> 409 ---
+[DEMO] DELETE paid order -> 409 Conflict | Cannot delete paid order
+
+--- 9. CONFLICT: pay an already PAID order -> 409 ---
+[DEMO] POST pay again -> 409 Conflict | Cannot pay order 101 in state PAID
+
+--- 10. TRANSITION: PAID -> SHIPPED ---
+[DEMO] POST ship -> 200 OK | status=SHIPPED
+
+--- 11. CONFLICT: cancel a SHIPPED order -> 409 ---
+[DEMO] POST cancel shipped -> 409 Conflict
+
+--- 12. CREATE + CANCEL + DELETE lifecycle (order 102) ---
+[DEMO] Created order 102 -> 201
+[DEMO] Cancel order 102 -> 200 | status=CANCELLED
+[DEMO] Delete cancelled order 102 -> 200 | Order 102 deleted
+
+--- 13. NOT FOUND: GET unknown order -> 404 ---
+[DEMO] GET /api/v1/orders/99999 -> 404 Not Found
+
+--- 14. LIST collection with HATEOAS ---
+[DEMO] GET /api/v1/orders -> 200 | count=1
+
+============================================================================
+  DEMO COMPLETE: 200/201/400/401/404/409 all verified
+============================================================================
