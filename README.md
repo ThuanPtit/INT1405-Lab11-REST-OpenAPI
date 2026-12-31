@@ -118,3 +118,27 @@ curl -X POST http://127.0.0.1:8011/api/v1/auth/token -H "Content-Type: applicati
 | `[WinError 10048]` port 8011 bận               | Đổi `--port 8012` cho `app.py`, hoặc đóng tiến trình cũ |
 | Parser lỗi YAML khi kiểm `openapi.yaml`        | Cài `PyYAML` (đã có trong `requirements.txt`)           |
 | Console lỗi font tiếng Việt                    | `chcp 65001`                                            |
+
+## 11. Kết quả thực thi và ảnh chụp màn hình
+
+Chương trình đã chạy thật trên máy (Python 3.11, Windows 11, Flask 3.x), ảnh chụp nằm trong `screenshots/`:
+
+| Ảnh | Chạy lệnh gì | Kết quả thấy trong ảnh | File sinh ra |
+| --- | --- | --- | --- |
+| `screenshots/chayDemoLap11.png` | `python run_demo.py` (terminal trong VS Code) | **12. CREATE + CANCEL + DELETE lifecycle (order 102)** — `POST /api/v1/orders/102/cancel -> 200 OK | status=CANCELLED`, `DELETE /api/v1/orders/102 -> 200 OK`; **13. NOT FOUND** — `GET /api/v1/orders/99999 -> 404 Not Found`; **14. LIST collection with HATEOAS** — `GET /api/v1/orders -> 200 | count=1`; cuối cùng **`DEMO COMPLETE: 200/201/400/401/404/409 all verified`** | `trace_output.log` |
+| `screenshots/chayTest.png` | `python test_lab11.py` | Log HTTP 5 test: `[STATE] Order 101 Created | status=PENDING`, `[STATE] Validated | State Updated to PAID`, `[HTTP POST .../pay] -> 409 Conflict`, `[HTTP DELETE /api/v1/orders/101] -> 409 Conflict | Cannot delete paid order`, `[STATE] Validated | State Updated to SHIPPED`... | Không sinh file; kết quả in console (`Ran 5 tests ... OK`) |
+
+- `run_demo.py` tự chạy server Flask (port ngẫu nhiên/8011), tự ghi `trace_output.log` và tự dọn dữ liệu.
+- `openapi.yaml`: đặc tả OpenAPI 3.0.3 (6 path), không sinh file khi chạy.
+
+## 12. Dữ liệu mẫu, file sinh ra và kết quả kiểm tra
+
+Đã chạy lại khi hoàn thiện: `python test_lab11.py` → **Ran 5 tests — OK**.
+
+| File | Dữ liệu mẫu | Sinh ra khi chạy | Có trên GitHub |
+| --- | --- | --- | --- |
+| `app.py` | **Không có DB**: đơn hàng lưu trong dict `_orders` (rỗng lúc khởi động, id bắt đầu từ 101), xác thực bằng JWT HS256 với `JWT_SECRET` mẫu trong code (demo secret — ghi rõ chỉ dùng cho bài lab) | Ghi `trace_output.log` khi chạy `run_demo.py` | Có |
+| `run_demo.py` | Kịch bản 14 bước mẫu: tạo order 101/102, validate, pay, ship, cancel, delete, GET 99999 → 404, GET list (HATEOAS `_links`), gọi thiếu/sai token → 401, chuyển trạng thái sai → 409 | Tự chạy server Flask nội bộ (port 8011/port trống), tự ghi `trace_output.log` và tự dọn dữ liệu | Có |
+| `test_lab11.py` | 5 ca test (200/201/400/401/404/409) | In console | Có |
+| `openapi.yaml`, `requirements.txt` | `openapi.yaml`: đặc tả OpenAPI 3.0.3 (6 path, 7 schema) khớp route trong `app.py`; `requirements.txt`: `Flask>=3.0`, `PyYAML>=6.0` | — | Có |
+| `trace_output.log` | — | Log lần chạy demo thật | Có |
